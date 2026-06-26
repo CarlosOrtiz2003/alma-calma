@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>QR Alma Calma — Listo para imprimir</title>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold: #b8913a; --gold-lt: #d4b06a; --green: #3a5c2e;
+      --green-dk: #253d1e; --cream: #faf6ed; --dark: #1a1a14;
+    }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--cream);
+      min-height: 100vh;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 2rem 1rem;
+    }
+
+    .page-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem; font-weight: 300; color: var(--green-dk);
+      text-align: center; margin-bottom: .4rem;
+    }
+    .page-sub {
+      font-size: .8rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--gold); text-align: center; margin-bottom: 3rem;
+    }
+
+    /* ── CARDS GRID ── */
+    .cards { display: flex; gap: 2.5rem; flex-wrap: wrap; justify-content: center; margin-bottom: 3rem; }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 4px 40px rgba(0,0,0,.08);
+      padding: 2.5rem 2rem;
+      display: flex; flex-direction: column; align-items: center; gap: 1.2rem;
+      min-width: 260px;
+    }
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem; color: var(--green-dk); font-weight: 400;
+      letter-spacing: .05em; text-align: center;
+    }
+    canvas { border-radius: 8px; }
+
+    /* ── LABEL QR (para etiqueta) ── */
+    .label-preview {
+      background: var(--green-dk);
+      border-radius: 16px;
+      padding: 2.5rem 2.5rem;
+      display: flex; flex-direction: column; align-items: center; gap: 1rem;
+      color: #fff; max-width: 320px;
+    }
+    .label-preview .lp-brand {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.7rem; font-weight: 300; letter-spacing: .12em;
+      color: var(--gold-lt); text-align: center; line-height: 1.1;
+    }
+    .label-preview .lp-brand em { font-style: italic; }
+    .label-preview .lp-sub {
+      font-size: .65rem; letter-spacing: .25em; text-transform: uppercase;
+      color: rgba(255,255,255,.55); text-align: center;
+    }
+    .label-preview .lp-qr {
+      background: #fff; border-radius: 10px; padding: .6rem;
+    }
+    .label-preview .lp-cta {
+      font-size: .72rem; color: rgba(255,255,255,.65);
+      text-align: center; letter-spacing: .05em; line-height: 1.6;
+    }
+    .lp-olive { font-size: 1.4rem; }
+
+    /* ── BOTONES ── */
+    .btn-row { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin-top: 1rem; }
+    .btn {
+      display: inline-flex; align-items: center; gap: .5rem;
+      padding: .8rem 1.8rem; border-radius: 3rem; font-size: .82rem;
+      font-weight: 500; letter-spacing: .08em; cursor: pointer;
+      border: none; text-decoration: none; transition: transform .2s, box-shadow .2s;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--green-dk), var(--green));
+      color: #fff; box-shadow: 0 6px 20px rgba(37,61,30,.3);
+    }
+    .btn-primary:hover { box-shadow: 0 10px 28px rgba(37,61,30,.4); }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      color: #fff; box-shadow: 0 6px 20px rgba(184,145,58,.3);
+    }
+    .btn-gold:hover { box-shadow: 0 10px 28px rgba(184,145,58,.4); }
+    .btn-outline {
+      background: transparent; color: var(--green-dk);
+      border: 1.5px solid rgba(37,61,30,.25);
+    }
+
+    /* ── URL BOX ── */
+    .url-box {
+      background: #fff; border-radius: 10px; padding: 1rem 1.5rem;
+      font-size: .82rem; color: var(--green-dk); letter-spacing: .04em;
+      border: 1.5px solid rgba(184,145,58,.3); margin-top: 1rem;
+      display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+      justify-content: center; text-align: center;
+    }
+    .url-box a { color: var(--gold); font-weight: 500; }
+    .url-box .url-label { font-size: .7rem; color: #aaa; letter-spacing: .15em; text-transform: uppercase; }
+
+    .divider { width: 60px; height: 1px; background: rgba(184,145,58,.3); margin: 2rem auto; }
+
+    @media print {
+      body { background: #fff; }
+      .no-print { display: none !important; }
+      .card, .label-preview { box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1 class="page-title">Alma Calma · QR Etiqueta</h1>
+  <p class="page-sub">Listo para imprimir</p>
+
+  <div class="cards">
+
+    <!-- QR estándar grande -->
+    <div class="card">
+      <p class="card-title">QR Grande<br><span style="font-size:.8rem;color:#aaa;font-family:'Outfit',sans-serif;font-weight:300">Para impresión / pantalla</span></p>
+      <canvas id="qr-large"></canvas>
+      <div class="btn-row no-print">
+        <button class="btn btn-primary" onclick="downloadQR('qr-large','alma-calma-qr-grande')">
+          ⬇ Descargar PNG
+        </button>
+      </div>
+    </div>
+
+    <!-- QR pequeño para etiqueta -->
+    <div class="card">
+      <p class="card-title">QR Etiqueta<br><span style="font-size:.8rem;color:#aaa;font-family:'Outfit',sans-serif;font-weight:300">Tamaño reducido</span></p>
+      <canvas id="qr-small"></canvas>
+      <div class="btn-row no-print">
+        <button class="btn btn-gold" onclick="downloadQR('qr-small','alma-calma-qr-etiqueta')">
+          ⬇ Descargar PNG
+        </button>
+      </div>
+    </div>
+
+    <!-- Vista previa etiqueta -->
+    <div class="label-preview card" style="background:var(--green-dk)">
+      <span class="lp-olive">🫒</span>
+      <p class="lp-brand">Alma <em>Calma</em></p>
+      <p class="lp-sub">Aceite de Oliva Virgen Extra</p>
+      <div class="lp-qr">
+        <canvas id="qr-label"></canvas>
+      </div>
+      <p class="lp-cta">Escanea para descubrir<br>nuestra historia y proceso artesanal</p>
+      <p class="lp-sub">Herguijuela · Cáceres · Extremadura</p>
+    </div>
+
+  </div>
+
+  <!-- URL -->
+  <div class="url-box no-print">
+    <div>
+      <div class="url-label">URL del QR</div>
+      <a href="https://CarlosOrtiz2003.github.io/alma-calma" target="_blank">
+        https://CarlosOrtiz2003.github.io/alma-calma
+      </a>
+    </div>
+  </div>
+
+  <div class="divider no-print"></div>
+
+  <!-- Botones globales -->
+  <div class="btn-row no-print">
+    <button class="btn btn-primary" onclick="window.print()">
+      🖨️ Imprimir esta página
+    </button>
+    <a class="btn btn-outline" href="https://CarlosOrtiz2003.github.io/alma-calma" target="_blank">
+      🌐 Ver página web
+    </a>
+  </div>
+
+  <p style="margin-top:2rem;font-size:.75rem;color:#bbb;text-align:center;letter-spacing:.05em">
+    Lagar Los Almendros · Herguijuela, Cáceres
+  </p>
+
+<script>
+  const URL = 'https://CarlosOrtiz2003.github.io/alma-calma';
+
+  const opts = {
+    errorCorrectionLevel: 'H',
+    color: { dark: '#253d1e', light: '#ffffff' }
+  };
+
+  // QR grande
+  QRCode.toCanvas(document.getElementById('qr-large'), URL, { ...opts, width: 260 });
+
+  // QR pequeño
+  QRCode.toCanvas(document.getElementById('qr-small'), URL, { ...opts, width: 180 });
+
+  // QR label (blanco sobre fondo verde)
+  QRCode.toCanvas(document.getElementById('qr-label'), URL, {
+    ...opts,
+    width: 130,
+    color: { dark: '#253d1e', light: '#ffffff' }
+  });
+
+  function downloadQR(canvasId, filename) {
+    const canvas = document.getElementById(canvasId);
+    const link = document.createElement('a');
+    link.download = filename + '.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+  }
+</script>
+</body>
+</html>
